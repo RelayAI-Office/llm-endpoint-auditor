@@ -129,17 +129,27 @@ def _no_duplicate_keys_hook(pairs: List[Tuple[str, Any]]) -> Dict[str, Any]:
     return obj
 
 
+_MACOS_SYSTEM_SYMLINKS = frozenset({"/var", "/tmp", "/etc"})
+
+
 def safe_atomic_write_text(path: Path, content: str, *, mode: int = 0o600) -> None:
-    """安全原子写入文件：拒绝末级及父目录的符号链接（含悬空链接）与 Windows Junction。"""
+    """安全原子写入文件：拒绝末级及非系统标准父目录的符号链接（含悬空链接）与 Windows Junction。"""
     if os.path.lexists(path) and _is_reparse_or_junction(path):
         raise ValueError(f"安全拦截：拒绝写入符号链接或目录联接点 {path}")
     for parent in path.parents:
+        if os.name == "posix" and str(parent) in _MACOS_SYSTEM_SYMLINKS:
+            continue
         if os.path.lexists(parent) and _is_reparse_or_junction(parent):
             raise ValueError(f"安全拦截：路径包含符号链接或目录联接点 {parent}")
 
     path.parent.mkdir(parents=True, exist_ok=True)
+    resolved_parent = path.parent.resolve()
+    target_path = resolved_parent / path.name
+    if os.path.lexists(target_path) and _is_reparse_or_junction(target_path):
+        raise ValueError(f"安全拦截：拒绝写入符号链接或目录联接点 {target_path}")
+
     raw = content.encode("utf-8")
-    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=str(resolved_parent))
     tmp_path = Path(tmp_name)
     try:
         if os.name != "nt":
@@ -148,9 +158,9 @@ def safe_atomic_write_text(path: Path, content: str, *, mode: int = 0o600) -> No
             f.write(raw)
             f.flush()
             os.fsync(f.fileno())
-        os.replace(tmp_path, path)
+        os.replace(tmp_path, target_path)
         if os.name != "nt":
-            os.chmod(path, mode)
+            os.chmod(target_path, mode)
     except Exception:
         try:
             tmp_path.unlink(missing_ok=True)
