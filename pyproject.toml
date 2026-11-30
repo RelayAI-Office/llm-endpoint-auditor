@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-endpoint-auditor"
+version = "0.1.0"
+description = "Zero-dependency CLI to audit protocol compliance, tool calling, streaming TTFT/P95 latency, usage integrity, and behavioral drift across OpenAI, Anthropic, and Gemini-compatible LLM endpoints."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+keywords = ["llm", "benchmark", "api-audit", "openai", "anthropic", "gemini", "ttft", "protocol-testing"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+
+[project.scripts]
+llm-endpoint-auditor = "llm_endpoint_auditor.cli:main"
+lea = "llm_endpoint_auditor.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/RelayAI-Office/llm-endpoint-auditor"
+Documentation = "https://github.com/RelayAI-Office/llm-endpoint-auditor#readme"
+Issues = "https://github.com/RelayAI-Office/llm-endpoint-auditor/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]

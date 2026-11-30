@@ -1,0 +1,32 @@
+{
+  "targets": [
+    {
+      "label": "OpenAI Chat Gateway",
+      "protocol": "openai_chat",
+      "base_url": "https://api.example.com/v1",
+      "model": "gpt-4.1-mini",
+      "api_key_env": "GATEWAY_A_API_KEY"
+    },
+    {
+      "label": "OpenAI Responses Endpoint",
+      "protocol": "openai_responses",
+      "base_url": "https://api.openai.com/v1",
+      "model": "gpt-4.1-mini",
+      "api_key_env": "OPENAI_API_KEY"
+    },
+    {
+      "label": "Anthropic Messages Endpoint",
+      "protocol": "anthropic_messages",
+      "base_url": "https://api.anthropic.com",
+      "model": "claude-sonnet-4-6",
+      "api_key_env": "ANTHROPIC_API_KEY"
+    },
+    {
+      "label": "Gemini GenerateContent Endpoint",
+      "protocol": "gemini_generate",
+      "base_url": "https://generativelanguage.googleapis.com",
+      "model": "gemini-2.5-flash",
+      "api_key_env": "GEMINI_API_KEY"
+    }
+  ]
+}
